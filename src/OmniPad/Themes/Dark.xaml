@@ -1,0 +1,89 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Core Palette: Dark -->
+    <Color x:Key="ChromeBgColor">#111317</Color>
+    <Color x:Key="CanvasBgColor">#16191F</Color>
+    <Color x:Key="SurfaceBgColor">#1E222B</Color>
+    <Color x:Key="SurfaceHoverColor">#272C38</Color>
+    <Color x:Key="SurfaceActiveColor">#303746</Color>
+    <Color x:Key="BorderColor">#2A303C</Color>
+    <Color x:Key="BorderStrongColor">#3E4656</Color>
+    <Color x:Key="TextPrimaryColor">#ECEFF4</Color>
+    <Color x:Key="TextSecondaryColor">#8A93A5</Color>
+    <Color x:Key="TextMutedColor">#667085</Color>
+    <Color x:Key="AccentColor">#38BDF8</Color>
+    <Color x:Key="AccentHoverColor">#7DD3FC</Color>
+    <Color x:Key="AccentSubtleColor">#1E3A4C</Color>
+    <Color x:Key="SelectionColor">#3D38BDF8</Color>
+    <Color x:Key="DangerColor">#F43F5E</Color>
+    <Color x:Key="SuccessColor">#22C55E</Color>
+    <Color x:Key="WarningColor">#EAB308</Color>
+
+    <SolidColorBrush x:Key="ChromeBgBrush" Color="{StaticResource ChromeBgColor}" />
+    <SolidColorBrush x:Key="CanvasBgBrush" Color="{StaticResource CanvasBgColor}" />
+    <SolidColorBrush x:Key="SurfaceBgBrush" Color="{StaticResource SurfaceBgColor}" />
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="{StaticResource SurfaceHoverColor}" />
+    <SolidColorBrush x:Key="SurfaceActiveBrush" Color="{StaticResource SurfaceActiveColor}" />
+    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="{StaticResource BorderStrongColor}" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}" />
+    <SolidColorBrush x:Key="AccentSubtleBrush" Color="{StaticResource AccentSubtleColor}" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="{StaticResource SelectionColor}" />
+    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
+    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
+
+    <!-- Code & Quote surfaces -->
+    <SolidColorBrush x:Key="CodeBlockBgBrush" Color="#1B1F27" />
+    <SolidColorBrush x:Key="InlineCodeBgBrush" Color="#232833" />
+    <SolidColorBrush x:Key="QuoteBgBrush" Color="#1A1E26" />
+    <SolidColorBrush x:Key="TableHeaderBgBrush" Color="#1E232D" />
+    <SolidColorBrush x:Key="FindMatchBrush" Color="#66EAB308" />
+    <SolidColorBrush x:Key="FindActiveMatchBrush" Color="#CCEAB308" />
+
+    <!-- Semantic Highlighter Backgrounds (Dark) -->
+    <SolidColorBrush x:Key="Highlight_Yellow" Color="#4D3D10" />
+    <SolidColorBrush x:Key="Highlight_Green" Color="#163B27" />
+    <SolidColorBrush x:Key="Highlight_Blue" Color="#13384D" />
+    <SolidColorBrush x:Key="Highlight_Red" Color="#4A1A26" />
+    <SolidColorBrush x:Key="Highlight_Purple" Color="#351E4E" />
+    <SolidColorBrush x:Key="Highlight_Orange" Color="#4D2912" />
+    <SolidColorBrush x:Key="Highlight_Pink" Color="#4A1A37" />
+    <SolidColorBrush x:Key="Highlight_Gray" Color="#2E3442" />
+
+    <!-- Semantic Swatch Indicators -->
+    <SolidColorBrush x:Key="Swatch_Yellow" Color="#EAB308" />
+    <SolidColorBrush x:Key="Swatch_Green" Color="#22C55E" />
+    <SolidColorBrush x:Key="Swatch_Blue" Color="#38BDF8" />
+    <SolidColorBrush x:Key="Swatch_Red" Color="#F43F5E" />
+    <SolidColorBrush x:Key="Swatch_Purple" Color="#A855F7" />
+    <SolidColorBrush x:Key="Swatch_Orange" Color="#FB923C" />
+    <SolidColorBrush x:Key="Swatch_Pink" Color="#F472B6" />
+    <SolidColorBrush x:Key="Swatch_Gray" Color="#9CA3AF" />
+
+    <!-- Semantic Text Foregrounds (Dark) -->
+    <SolidColorBrush x:Key="TextColor_Yellow" Color="#FACC15" />
+    <SolidColorBrush x:Key="TextColor_Green" Color="#4ADE80" />
+    <SolidColorBrush x:Key="TextColor_Blue" Color="#38BDF8" />
+    <SolidColorBrush x:Key="TextColor_Red" Color="#FB7185" />
+    <SolidColorBrush x:Key="TextColor_Purple" Color="#C084FC" />
+    <SolidColorBrush x:Key="TextColor_Orange" Color="#FB923C" />
+    <SolidColorBrush x:Key="TextColor_Pink" Color="#F472B6" />
+    <SolidColorBrush x:Key="TextColor_Gray" Color="#9CA3AF" />
+
+    <!-- Callouts (Dark) -->
+    <SolidColorBrush x:Key="CalloutNoteBg" Color="#15232E" />
+    <SolidColorBrush x:Key="CalloutNoteAccent" Color="#38BDF8" />
+    <SolidColorBrush x:Key="CalloutTipBg" Color="#14261E" />
+    <SolidColorBrush x:Key="CalloutTipAccent" Color="#22C55E" />
+    <SolidColorBrush x:Key="CalloutWarningBg" Color="#292313" />
+    <SolidColorBrush x:Key="CalloutWarningAccent" Color="#EAB308" />
+    <SolidColorBrush x:Key="CalloutImportantBg" Color="#23192F" />
+    <SolidColorBrush x:Key="CalloutImportantAccent" Color="#A855F7" />
+    <SolidColorBrush x:Key="CalloutCautionBg" Color="#2B161D" />
+    <SolidColorBrush x:Key="CalloutCautionAccent" Color="#F43F5E" />
+</ResourceDictionary>

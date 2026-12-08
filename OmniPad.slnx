@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OmniPad.Core/OmniPad.Core.csproj" />
+    <Project Path="src/OmniPad/OmniPad.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OmniPad.Tests/OmniPad.Tests.csproj" />
+  </Folder>
+</Solution>

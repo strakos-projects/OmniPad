@@ -1,0 +1,64 @@
+<Window x:Class="OmniPad.Views.AiPromptDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Spolupráce s AI – OmniPad (.opad)"
+        Width="600"
+        Height="510"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        MinWidth="480"
+        MinHeight="400"
+        ShowInTaskbar="False"
+        Background="{DynamicResource SurfaceBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="{StaticResource UiFontFamily}">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="Jak nechat AI vytvořit formátovaný dokument"
+                       FontSize="16" FontWeight="SemiBold" Margin="0,0,0,4" />
+            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                       Text="Pošli níže uvedené instrukce do ChatGPT, Claude, Gemini nebo lokální AI spolu se svým zadáním (např. &quot;Vytvoř mi tahák na pohovor&quot;). Výsledek stačí zkopírovat a stisknout Ctrl+V v OmniPadu – nebo ho uložit jako soubor .opad." />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="Zkopírovat instrukce pro AI" Style="{StaticResource AccentButtonStyle}" Click="OnCopyInstructions" Margin="0,0,8,0" />
+            <Button Content="Zkopírovat aktuální dokument pro AI úpravu" Style="{StaticResource SecondaryButtonStyle}" Click="OnCopyWithDocument" Margin="0,0,8,0" />
+            <Button Content="Vložit ukázkový tahák" Style="{StaticResource SecondaryButtonStyle}" Click="OnInsertDemo" />
+        </StackPanel>
+
+        <Border Grid.Row="2"
+                Background="{DynamicResource CanvasBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="10">
+            <TextBox x:Name="PromptPreviewBox"
+                     IsReadOnly="True"
+                     TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto"
+                     Background="Transparent"
+                     Foreground="{DynamicResource TextPrimaryBrush}"
+                     BorderThickness="0"
+                     FontFamily="{StaticResource MonoFontFamily}"
+                     FontSize="12.5" />
+        </Border>
+
+        <Grid Grid.Row="3" Margin="0,12,0,0">
+            <TextBlock x:Name="FeedbackLabel"
+                       VerticalAlignment="Center"
+                       FontSize="12"
+                       Foreground="{DynamicResource SuccessBrush}" />
+            <Button Content="Zavřít"
+                    HorizontalAlignment="Right"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    IsCancel="True" />
+        </Grid>
+    </Grid>
+</Window>

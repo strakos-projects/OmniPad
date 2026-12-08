@@ -1,0 +1,85 @@
+<Window x:Class="OmniPad.Views.SettingsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nastavení – OmniPad"
+        Width="490"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Background="{DynamicResource SurfaceBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="{StaticResource UiFontFamily}">
+    <StackPanel Margin="20">
+        <TextBlock Text="Vzhled a editor" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" />
+
+        <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Barevný motiv" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <RadioButton x:Name="DarkThemeRadio" Content="Tmavý" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,14,0" />
+                <RadioButton x:Name="LightThemeRadio" Content="Světlý" Foreground="{DynamicResource TextPrimaryBrush}" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Velikost písma v dokumentu" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <RadioButton x:Name="FontCompactRadio" GroupName="FontScale" Content="Kompaktní" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,10,0" />
+                <RadioButton x:Name="FontStandardRadio" GroupName="FontScale" Content="Standardní" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,10,0" />
+                <RadioButton x:Name="FontLargeRadio" GroupName="FontScale" Content="Velké" Foreground="{DynamicResource TextPrimaryBrush}" />
+            </StackPanel>
+        </Grid>
+
+        <CheckBox x:Name="WideModeCheck" Content="Široký sloupec dokumentu (vhodné pro větší tabulky)"
+                  Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8" />
+        <CheckBox x:Name="AutoFormatCheck" Content="Chytré formátování při psaní (# , - , [] , > , ---)"
+                  Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8" />
+        <CheckBox x:Name="AutoReloadCheck" Content="Automaticky načítat externí změny souboru (vhodné pro AI agenty)"
+                  Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,14" />
+
+        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,14" />
+
+        <TextBlock Text="Asociace souborů ve Windows (bez nutnosti správce)" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10"
+                   Text="Přiřadí dvojklik v Průzkumníku přímo aplikaci OmniPad (zapisuje se pouze pro aktuálního uživatele v HKCU)." />
+
+        <Grid Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Soubory .opad (nativní OmniPad dokument)" FontWeight="SemiBold" FontSize="12.5" />
+                <TextBlock x:Name="OpadAssocStatus" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+            </StackPanel>
+            <Button x:Name="OpadAssocButton" Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Click="OnToggleOpadAssoc" />
+        </Grid>
+
+        <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Soubory .md (Markdown)" FontWeight="SemiBold" FontSize="12.5" />
+                <TextBlock x:Name="MdAssocStatus" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+            </StackPanel>
+            <Button x:Name="MdAssocButton" Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Click="OnToggleMdAssoc" />
+        </Grid>
+
+        <TextBlock x:Name="AssocFeedback" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,14" TextWrapping="Wrap" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Zrušit" Style="{StaticResource SecondaryButtonStyle}" IsCancel="True" Margin="0,0,8,0" />
+            <Button Content="Uložit nastavení" Style="{StaticResource AccentButtonStyle}" IsDefault="True" Click="OnSaveClick" />
+        </StackPanel>
+    </StackPanel>
+</Window>
