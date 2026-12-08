@@ -58,14 +58,21 @@ public sealed class SettingsService
 
     public AppSettings Current { get; private set; } = new();
 
-    public SettingsService()
+    public SettingsService(string? customDataDirectory = null)
     {
-        string exeDir = AppContext.BaseDirectory;
-        bool isPortable = File.Exists(Path.Combine(exeDir, "portable.flag"));
+        if (!string.IsNullOrWhiteSpace(customDataDirectory))
+        {
+            DataDirectory = customDataDirectory;
+        }
+        else
+        {
+            string exeDir = AppContext.BaseDirectory;
+            bool isPortable = File.Exists(Path.Combine(exeDir, "portable.flag"));
 
-        DataDirectory = isPortable
-            ? Path.Combine(exeDir, "OmniPadData")
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OmniPad");
+            DataDirectory = isPortable
+                ? Path.Combine(exeDir, "OmniPadData")
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OmniPad");
+        }
 
         Directory.CreateDirectory(DataDirectory);
         DraftsDirectory = Path.Combine(DataDirectory, "Drafts");

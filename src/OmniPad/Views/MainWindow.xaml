@@ -59,15 +59,18 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border x:Name="TabRoot"
-                                            MinWidth="110"
-                                            MaxWidth="215"
+                                            MinWidth="118"
+                                            MaxWidth="230"
                                             BorderBrush="{DynamicResource BorderBrush}"
                                             BorderThickness="0,0,1,0"
                                             Background="{DynamicResource ChromeBgBrush}"
                                             Cursor="Hand"
                                             ToolTip="{Binding TooltipText}"
                                             MouseLeftButtonDown="OnTabMouseDown"
-                                            MouseRightButtonUp="OnTabRightClick">
+                                            ContextMenuOpening="OnTabContextMenuOpening">
+                                        <Border.ContextMenu>
+                                            <ContextMenu />
+                                        </Border.ContextMenu>
                                         <Grid>
                                             <!-- Top active 2px accent line -->
                                             <Border x:Name="ActiveTopLine"
@@ -78,15 +81,24 @@
 
                                             <StackPanel Orientation="Horizontal"
                                                         VerticalAlignment="Center"
-                                                        Margin="10,0,8,0">
-                                                <!-- Pin glyph -->
-                                                <TextBlock x:Name="PinIcon"
-                                                           Text="📌"
-                                                           FontSize="10.5"
-                                                           Foreground="{DynamicResource AccentBrush}"
-                                                           Margin="0,0,5,0"
-                                                           VerticalAlignment="Center"
-                                                           Visibility="Collapsed" />
+                                                        Margin="8,0,6,0">
+                                                <!-- Clickable Pin / Unpin Tab Button -->
+                                                <Button x:Name="PinTabBtn"
+                                                        Content="📌"
+                                                        Width="20"
+                                                        Height="20"
+                                                        Margin="0,0,4,0"
+                                                        Padding="0"
+                                                        FontSize="10.5"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        Foreground="{DynamicResource TextMutedBrush}"
+                                                        Opacity="0.35"
+                                                        Cursor="Hand"
+                                                        Focusable="False"
+                                                        ToolTip="Připnout záložku (chrání před zavřením)"
+                                                        Click="OnPinTabButtonClick"
+                                                        Tag="{Binding}" />
 
                                                 <!-- Dirty dot -->
                                                 <Ellipse x:Name="DirtyDot"
@@ -103,7 +115,7 @@
                                                            FontSize="12.5"
                                                            Foreground="{DynamicResource TextSecondaryBrush}"
                                                            TextTrimming="CharacterEllipsis"
-                                                           MaxWidth="145"
+                                                           MaxWidth="140"
                                                            VerticalAlignment="Center" />
 
                                                 <!-- Close button (hidden for pinned tabs) -->
@@ -131,9 +143,12 @@
                                             <Setter TargetName="ActiveTopLine" Property="Visibility" Value="Visible" />
                                             <Setter TargetName="TabTitleText" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
                                             <Setter TargetName="TabTitleText" Property="FontWeight" Value="SemiBold" />
+                                            <Setter TargetName="PinTabBtn" Property="Opacity" Value="0.7" />
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding IsPinned}" Value="True">
-                                            <Setter TargetName="PinIcon" Property="Visibility" Value="Visible" />
+                                            <Setter TargetName="PinTabBtn" Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="PinTabBtn" Property="Opacity" Value="1" />
+                                            <Setter TargetName="PinTabBtn" Property="ToolTip" Value="Odepnout záložku (kliknutím odepneš)" />
                                             <Setter TargetName="CloseTabBtn" Property="Visibility" Value="Collapsed" />
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding IsDirty}" Value="True">
@@ -382,8 +397,8 @@
                     <ToggleButton x:Name="ReadModeToggleBtn" Style="{StaticResource ToolbarToggleButtonStyle}" ToolTip="Čtecí / Call režim – zamknout proti přepsání (Ctrl+Shift+R)" Click="OnToggleReadModeClick" Margin="2,0,0,0">
                         <TextBlock Text="👁" FontSize="13" />
                     </ToggleButton>
-                    <ToggleButton x:Name="TopMostToggleBtn" Style="{StaticResource ToolbarToggleButtonStyle}" ToolTip="Připnout okno navrch nad hovory (Ctrl+Shift+T)" Click="OnToggleTopMostClick" Margin="2,0,0,0">
-                        <TextBlock Text="📌" FontSize="12" />
+                    <ToggleButton x:Name="TopMostToggleBtn" Style="{StaticResource ToolbarToggleButtonStyle}" Padding="7,0" ToolTip="Vždy navrch – drží celé okno OmniPad nad ostatními okny (Ctrl+Shift+T)" Click="OnToggleTopMostClick" Margin="2,0,0,0">
+                        <TextBlock Text="⇪ Navrch" FontSize="11.5" FontWeight="Medium" />
                     </ToggleButton>
                     <Button x:Name="ThemeToggleBtn" Style="{StaticResource ToolbarButtonStyle}" ToolTip="Přepnout tmavý / světlý motiv" Click="OnToggleThemeClick" Margin="2,0,0,0">
                         <TextBlock x:Name="ThemeIconText" Text="☀" FontSize="13.5" />
@@ -438,9 +453,9 @@
                     <Button Style="{StaticResource ToolbarButtonStyle}" Height="24" Padding="8,0" ToolTip="Osnova (Ctrl+Shift+O)" Click="OnToggleOutlineClick" Margin="0,0,4,0">
                         <TextBlock Text="☰ Osnova" FontSize="11.5" />
                     </Button>
-                    <Button Style="{StaticResource ToolbarButtonStyle}" Height="24" Padding="8,0" ToolTip="Připnout navrch (Ctrl+Shift+T)" Click="OnToggleTopMostClick" Margin="0,0,8,0">
-                        <TextBlock Text="📌 Navrch" FontSize="11.5" />
-                    </Button>
+                    <ToggleButton x:Name="ReadModeTopMostBtn" Style="{StaticResource ToolbarToggleButtonStyle}" Height="24" Padding="8,0" ToolTip="Vždy navrch – drží okno nad hovory (Ctrl+Shift+T)" Click="OnToggleTopMostClick" Margin="0,0,8,0">
+                        <TextBlock Text="⇪ Navrch" FontSize="11.5" />
+                    </ToggleButton>
                     <Button Content="Upravit (Ctrl+Shift+R)"
                             Style="{StaticResource AccentButtonStyle}"
                             Padding="10,3"

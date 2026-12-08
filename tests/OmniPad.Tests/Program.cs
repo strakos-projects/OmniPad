@@ -1,11 +1,16 @@
+using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Documents;
+using System.Windows.Interop;
 using OmniPad.Core.Ai;
 using OmniPad.Core.Export;
 using OmniPad.Core.Model;
 using OmniPad.Core.Serialization;
 using OmniPad.Editor;
+using OmniPad.Interop;
+using OmniPad.Services;
+using OmniPad.Views;
 
 namespace OmniPad.Tests;
 
@@ -381,5 +386,52 @@ internal static class WpfFormattingTests
         Assert.False(after.IsItalic);
         Assert.False(after.IsUnderline);
         Assert.False(after.IsStrikethrough);
+    }
+
+    [Test]
+    private static void MainWindow_TabPinUnpin_And_AlwaysOnTop_WorkEndToEnd()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "OmniPad_Test_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var settingsSvc = new SettingsService(tempDir);
+            settingsSvc.Load();
+
+            var win = new MainWindow(settingsSvc, [], null);
+            // Create real Win32 HWND without showing a flashing window on screen
+            new WindowInteropHelper(win).EnsureHandle();
+
+            // 1. Default welcome tab starts pinned; unpinning and re-pinning must update state and persist
+            Assert.True(win.OpenSessions.Count >= 1, "Expected initial tab.");
+            var firstTab = win.OpenSessions[0];
+            Assert.True(firstTab.IsPinned, "Welcome tab should start pinned.");
+
+            win.TogglePinSession(firstTab);
+            Assert.False(firstTab.IsPinned, "TogglePinSession should unpin tab.");
+
+            win.TogglePinSession(firstTab);
+            Assert.True(firstTab.IsPinned, "Second TogglePinSession should re-pin tab.");
+
+            // Reload settings from disk to verify pin state persisted
+            var verifySvc = new SettingsService(tempDir);
+            var reloaded = verifySvc.Load();
+            Assert.True(reloaded.OpenTabs.Count >= 1 && reloaded.OpenTabs[0].IsPinned, "Pinned tab state must persist to settings.json.");
+
+            // 2. Always-on-Top toggles both WPF Topmost and real Win32 WS_EX_TOPMOST flag
+            Assert.False(win.Topmost, "Window should not start Topmost.");
+            win.ToggleTopMost();
+            Assert.True(win.Topmost, "Topmost must be true after first toggle.");
+            Assert.True(WindowNative.IsWindowTopMost(win), "Win32 WS_EX_TOPMOST must be set on HWND.");
+
+            win.ToggleTopMost();
+            Assert.False(win.Topmost, "Topmost must be false after second toggle.");
+            Assert.False(WindowNative.IsWindowTopMost(win), "Win32 WS_EX_TOPMOST must be cleared on HWND.");
+
+            win.Close();
+        }
+        finally
+        {
+            try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true); } catch { }
+        }
     }
 }

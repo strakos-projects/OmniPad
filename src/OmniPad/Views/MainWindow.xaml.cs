@@ -947,12 +947,14 @@ public partial class MainWindow : Window
 
     private void OnToggleTopMostClick(object sender, RoutedEventArgs e) => ToggleTopMost();
 
-    private void ToggleTopMost()
+    public void ToggleTopMost()
     {
-        Topmost = !Topmost;
-        TopMostToggleBtn.IsChecked = Topmost;
-        TopMostIndicatorStrip.Visibility = Topmost ? Visibility.Visible : Visibility.Collapsed;
-        ShowToast(Topmost ? "Okno připnuto navrch (Always-on-Top)" : "Připnutí okna navrch vypnuto");
+        bool next = !Topmost;
+        WindowNative.SetAlwaysOnTop(this, next);
+        TopMostToggleBtn.IsChecked = next;
+        ReadModeTopMostBtn.IsChecked = next;
+        TopMostIndicatorStrip.Visibility = next ? Visibility.Visible : Visibility.Collapsed;
+        ShowToast(next ? "Okno připnuto vždy navrch (Always-on-Top)" : "Připnutí okna navrch vypnuto");
     }
 
     private void OnToggleOutlineClick(object sender, RoutedEventArgs e) =>
@@ -1077,6 +1079,38 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnPinTabButtonClick(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (sender is Button btn && btn.Tag is DocumentSession session)
+            TogglePinSession(session);
+    }
+
+    public void TogglePinSession(DocumentSession session)
+    {
+        session.IsPinned = !session.IsPinned;
+        SortTabsPinnedFirst();
+        SaveOpenTabsSnapshot();
+        ShowToast(session.IsPinned
+            ? $"Záložka „{session.DisplayTitle}“ připnuta (chráněna před zavřením)"
+            : $"Záložka „{session.DisplayTitle}“ odepnuta");
+    }
+
+    private void SaveOpenTabsSnapshot()
+    {
+        _settings.OpenTabs = _sessions.Select(s => new SavedTabEntry
+        {
+            Id = s.Id,
+            FilePath = s.FilePath,
+            Title = s.Title,
+            IsPinned = s.IsPinned
+        }).ToList();
+        _settings.ActiveTabIndex = _activeSession is not null ? Math.Max(0, _sessions.IndexOf(_activeSession)) : 0;
+        _settingsService.Save();
+    }
+
+    public IReadOnlyList<DocumentSession> OpenSessions => _sessions;
+
     private void OnCloseTabButtonClick(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
@@ -1084,19 +1118,19 @@ public partial class MainWindow : Window
             CloseSession(session);
     }
 
-    private void OnTabRightClick(object sender, MouseButtonEventArgs e)
+    private void OnTabContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
-        if (sender is not FrameworkElement fe || fe.DataContext is not DocumentSession session)
+        if (sender is not FrameworkElement fe || fe.DataContext is not DocumentSession session || fe.ContextMenu is null)
             return;
 
-        var menu = new ContextMenu();
+        var menu = fe.ContextMenu;
+        menu.Items.Clear();
 
-        var pinItem = new MenuItem { Header = session.IsPinned ? "Odepnout záložku" : "Připnout záložku (chrání před zavřením)" };
-        pinItem.Click += (_, _) =>
+        var pinItem = new MenuItem
         {
-            session.IsPinned = !session.IsPinned;
-            SortTabsPinnedFirst();
+            Header = session.IsPinned ? "Odepnout záložku" : "Připnout záložku (chrání před zavřením)"
         };
+        pinItem.Click += (_, _) => TogglePinSession(session);
         menu.Items.Add(pinItem);
 
         var saveItem = new MenuItem { Header = "Uložit", InputGestureText = "Ctrl+S" };
@@ -1131,9 +1165,6 @@ public partial class MainWindow : Window
                 CloseSession(other);
         };
         menu.Items.Add(closeOthers);
-
-        menu.PlacementTarget = fe;
-        menu.IsOpen = true;
     }
 
     private void OnTabsMouseWheel(object sender, MouseWheelEventArgs e)
