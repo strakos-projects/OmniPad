@@ -183,7 +183,6 @@ public static partial class OpadParser
         for (int idx = 0; idx < paraLines.Count; idx++)
         {
             string l = paraLines[idx];
-            bool hardBreak = l.EndsWith("  ", StringComparison.Ordinal) || l.EndsWith("\\", StringComparison.Ordinal);
             if (l.EndsWith("\\", StringComparison.Ordinal))
                 l = l[..^1];
             else
@@ -191,12 +190,9 @@ public static partial class OpadParser
 
             if (idx > 0)
             {
-                bool prevHard = paraLines[idx - 1].EndsWith("  ", StringComparison.Ordinal) ||
-                                paraLines[idx - 1].EndsWith("\\", StringComparison.Ordinal);
-                if (prevHard)
-                    inlines.Add(LineBreakInline.Instance);
-                else
-                    inlines.Add(new TextRun(" "));
+                // Preserve explicit single newlines as line breaks so plain .txt notes
+                // and AI-generated cheat sheets never collapse multiple lines into one.
+                inlines.Add(LineBreakInline.Instance);
             }
 
             inlines.AddRange(ParseInlines(l.TrimStart()));

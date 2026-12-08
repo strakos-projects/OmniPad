@@ -1,8 +1,11 @@
 using System.Reflection;
+using System.Windows;
+using System.Windows.Documents;
 using OmniPad.Core.Ai;
 using OmniPad.Core.Export;
 using OmniPad.Core.Model;
 using OmniPad.Core.Serialization;
+using OmniPad.Editor;
 
 namespace OmniPad.Tests;
 
@@ -36,8 +39,22 @@ internal static class Assert
 
 internal static class Program
 {
+    [STAThread]
     private static int Main()
     {
+        // Initialize WPF Application resources once for STA editor tests
+        if (Application.Current is null)
+        {
+            var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri("pack://application:,,,/OmniPad;component/Themes/Dark.xaml", UriKind.Absolute)
+            });
+            app.Resources.MergedDictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri("pack://application:,,,/OmniPad;component/Themes/Controls.xaml", UriKind.Absolute)
+            });
+        }
         var testMethods = Assembly.GetExecutingAssembly()
             .GetTypes()
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static))
@@ -276,5 +293,93 @@ EndFragment:00000760
         string html = StandaloneHtmlExporter.ExportDocument(doc);
         Assert.Contains("&lt;script&gt;alert(&#39;xss&#39;)&lt;/script&gt;", html);
         Assert.False(html.Contains("<script>alert('xss')</script>"), "Raw script tag must never appear unescaped.");
+    }
+
+    [Test]
+    private static void SingleNewlinesInParagraph_PreserveLineBreaks()
+    {
+        string txt = "Řádek 1\nŘádek 2\nŘádek 3";
+        var doc = OpadParser.Parse(txt);
+        Assert.Equal(1, doc.Blocks.Count);
+        var p = (ParagraphBlock)doc.Blocks[0];
+        Assert.Equal(2, p.Inlines.OfType<LineBreakInline>().Count(), "Single newlines should become explicit line breaks.");
+
+        string s1 = OpadSerializer.Serialize(doc);
+        string s2 = OpadSerializer.Serialize(OpadParser.Parse(s1));
+        Assert.Equal(s1, s2, "Line breaks must round-trip idempotently.");
+    }
+}
+
+internal static class WpfFormattingTests
+{
+    private static (OmniRichTextBox Editor, FormattingController Controller) CreateEditor(string opadText)
+    {
+        var editor = new OmniRichTextBox();
+        var doc = OpadParser.Parse(opadText);
+        editor.Document = FlowDocumentMapper.ToFlowDocument(doc, 15.5);
+        var ctrl = new FormattingController(editor, () => 15.5, () => { }, _ => { });
+        editor.Formatting = ctrl;
+        return (editor, ctrl);
+    }
+
+    [Test]
+    private static void ToggleInlineCode_TwiceOnEmptyAndSelectedText_DoesNotCrashAndTogglesCleanly()
+    {
+        var (editor, ctrl) = CreateEditor("Ukázkový text pro štítek a kód.");
+
+        // 1. Empty selection (exact user repro: click </> twice)
+        editor.CaretPosition = editor.Document.ContentStart;
+        ctrl.ToggleInlineCode();
+        Assert.True(ctrl.GetSelectionState().IsInlineCode, "1st click on </> should enable inline code.");
+        ctrl.ToggleInlineCode();
+        Assert.False(ctrl.GetSelectionState().IsInlineCode, "2nd click on </> should disable inline code without crashing.");
+
+        // 2. Non-empty selection
+        var p = (Paragraph)editor.Document.Blocks.FirstBlock;
+        editor.Selection.Select(p.ContentStart.GetPositionAtOffset(2)!, p.ContentStart.GetPositionAtOffset(12)!);
+        ctrl.ToggleInlineCode();
+        Assert.True(ctrl.GetSelectionState().IsInlineCode, "Selected range should become inline code.");
+        ctrl.ToggleInlineCode();
+        Assert.False(ctrl.GetSelectionState().IsInlineCode, "2nd click on selected range should remove inline code.");
+    }
+
+    [Test]
+    private static void Highlight_TextColor_And_BlockStyles_ApplyAndClearWithoutException()
+    {
+        var (editor, ctrl) = CreateEditor("Nadpis nebo běžný text pro zvýraznění.");
+        var p = (Paragraph)editor.Document.Blocks.FirstBlock;
+        editor.Selection.Select(p.ContentStart, p.ContentEnd);
+
+        // Highlight apply + toggle off + explicit null clear
+        ctrl.ApplyHighlight(SemanticColor.Yellow);
+        Assert.Equal(SemanticColor.Yellow, ctrl.GetSelectionState().HighlightColor);
+        ctrl.ApplyHighlight(null);
+        Assert.Equal(null, ctrl.GetSelectionState().HighlightColor);
+
+        // Text color apply + clear
+        ctrl.ApplyTextColor(SemanticColor.Red);
+        Assert.Equal(SemanticColor.Red, ctrl.GetSelectionState().TextColor);
+        ctrl.ApplyTextColor(null);
+        Assert.Equal(null, ctrl.GetSelectionState().TextColor);
+
+        // Block styles H1 -> H2 -> H3 -> Normal
+        ctrl.SetBlockStyle(OmniBlockKind.H1);
+        Assert.Equal(OmniBlockKind.H1, ctrl.GetSelectionState().BlockKind);
+        ctrl.SetBlockStyle(OmniBlockKind.H2);
+        Assert.Equal(OmniBlockKind.H2, ctrl.GetSelectionState().BlockKind);
+        ctrl.SetBlockStyle(OmniBlockKind.Normal);
+        Assert.Equal(OmniBlockKind.Normal, ctrl.GetSelectionState().BlockKind);
+
+        // Emphasis + ClearFormatting
+        ctrl.ToggleBold();
+        ctrl.ToggleItalic();
+        ctrl.ToggleUnderline();
+        ctrl.ToggleStrikethrough();
+        ctrl.ClearFormatting();
+        var after = ctrl.GetSelectionState();
+        Assert.False(after.IsBold);
+        Assert.False(after.IsItalic);
+        Assert.False(after.IsUnderline);
+        Assert.False(after.IsStrikethrough);
     }
 }

@@ -140,10 +140,16 @@ public sealed class FormattingController
                 _editor.Selection.ApplyPropertyValue(TextElement.FontFamilyProperty, FlowDocumentMapper.UiFont);
                 _editor.Selection.ApplyPropertyValue(TextElement.FontSizeProperty, _getBaseFontSize());
                 if (!state.HighlightColor.HasValue)
-                    _editor.Selection.ApplyPropertyValue(TextElement.BackgroundProperty, DependencyProperty.UnsetValue);
+                    _editor.Selection.ApplyPropertyValue(TextElement.BackgroundProperty, null);
 
                 foreach (var run in EnumerateSelectedRuns(_editor.Selection))
+                {
                     OmniSemantic.SetIsInlineCode(run, false);
+                    run.ClearValue(TextElement.FontFamilyProperty);
+                    run.ClearValue(TextElement.FontSizeProperty);
+                    if (!OmniSemantic.GetHighlightColor(run).HasValue)
+                        run.ClearValue(TextElement.BackgroundProperty);
+                }
             }
             else
             {
@@ -190,7 +196,7 @@ public sealed class FormattingController
                 if (state.IsInlineCode && Application.Current.TryFindResource("InlineCodeBgBrush") is Brush codeBg)
                     _editor.Selection.ApplyPropertyValue(TextElement.BackgroundProperty, codeBg);
                 else
-                    _editor.Selection.ApplyPropertyValue(TextElement.BackgroundProperty, DependencyProperty.UnsetValue);
+                    _editor.Selection.ApplyPropertyValue(TextElement.BackgroundProperty, null);
 
                 foreach (var run in EnumerateSelectedRuns(_editor.Selection))
                 {
@@ -224,7 +230,9 @@ public sealed class FormattingController
             }
             else
             {
-                _editor.Selection.ApplyPropertyValue(TextElement.ForegroundProperty, DependencyProperty.UnsetValue);
+                if (Application.Current.TryFindResource("TextPrimaryBrush") is Brush defaultFg)
+                    _editor.Selection.ApplyPropertyValue(TextElement.ForegroundProperty, defaultFg);
+
                 foreach (var run in EnumerateSelectedRuns(_editor.Selection))
                 {
                     OmniSemantic.SetTextColor(run, null);
@@ -247,16 +255,30 @@ public sealed class FormattingController
             if (OmniSemantic.GetBlockKind(para) == OmniBlockKind.TaskItem)
                 RemoveTaskCheckBoxFromParagraph(para);
 
-            // Reset any run-level FontSize/FontWeight overrides when applying heading/normal so heading looks uniform
-            var range = new TextRange(para.ContentStart, para.ContentEnd);
-            range.ApplyPropertyValue(TextElement.FontSizeProperty, DependencyProperty.UnsetValue);
-            range.ApplyPropertyValue(TextElement.FontFamilyProperty, DependencyProperty.UnsetValue);
-            if (targetKind is OmniBlockKind.H1 or OmniBlockKind.H2 or OmniBlockKind.H3 or OmniBlockKind.H4)
-                range.ApplyPropertyValue(TextElement.FontWeightProperty, DependencyProperty.UnsetValue);
+            // Reset run-level FontSize/FontFamily/FontWeight overrides cleanly without invalid UnsetValue in TextRange
+            bool isHeading = targetKind is OmniBlockKind.H1 or OmniBlockKind.H2 or OmniBlockKind.H3 or OmniBlockKind.H4;
+            ClearInlineBlockStyleOverrides(para.Inlines, clearFontWeight: isHeading);
 
             FlowDocumentMapper.ApplyParagraphStyle(para, targetKind, _getBaseFontSize());
         }
         _onMutated();
+    }
+
+    private static void ClearInlineBlockStyleOverrides(InlineCollection inlines, bool clearFontWeight)
+    {
+        foreach (var inline in inlines)
+        {
+            if (!OmniSemantic.GetIsInlineCode(inline))
+            {
+                inline.ClearValue(TextElement.FontSizeProperty);
+                inline.ClearValue(TextElement.FontFamilyProperty);
+            }
+            if (clearFontWeight)
+                inline.ClearValue(TextElement.FontWeightProperty);
+
+            if (inline is Span span)
+                ClearInlineBlockStyleOverrides(span.Inlines, clearFontWeight);
+        }
     }
 
     public void ToggleBulletList()
@@ -681,22 +703,38 @@ public sealed class FormattingController
 
     private static bool IsInlineCodeAt(TextSelection sel)
     {
+        object ffVal = sel.GetPropertyValue(TextElement.FontFamilyProperty);
+        if (ffVal is FontFamily ff)
+        {
+            return ff.Source.Contains("Cascadia", StringComparison.OrdinalIgnoreCase) ||
+                   ff.Source.Contains("Consolas", StringComparison.OrdinalIgnoreCase);
+        }
+
+        if (!sel.IsEmpty)
+            return false;
+
         var cur = sel.Start.Parent;
         while (cur is not null && cur is not Block)
         {
             if (OmniSemantic.GetIsInlineCode(cur)) return true;
             cur = LogicalTreeHelper.GetParent(cur);
         }
-
-        if (sel.GetPropertyValue(TextElement.FontFamilyProperty) is FontFamily ff &&
-            ff.Source.Contains("Cascadia", StringComparison.OrdinalIgnoreCase))
-            return true;
-
         return false;
     }
 
     private static SemanticColor? GetHighlightAt(TextSelection sel)
     {
+        object bgVal = sel.GetPropertyValue(TextElement.BackgroundProperty);
+        if (bgVal is null)
+            return null;
+
+        if (bgVal is SolidColorBrush scb)
+        {
+            var matched = FlowDocumentMapper.MatchHighlightBrushToSemanticColor(scb.Color);
+            if (matched.HasValue)
+                return matched;
+        }
+
         var cur = sel.Start.Parent;
         while (cur is not null && cur is not Block)
         {
@@ -705,14 +743,15 @@ public sealed class FormattingController
             cur = LogicalTreeHelper.GetParent(cur);
         }
 
-        if (sel.GetPropertyValue(TextElement.BackgroundProperty) is SolidColorBrush scb)
-            return FlowDocumentMapper.MatchHighlightBrushToSemanticColor(scb.Color);
-
         return null;
     }
 
     private static SemanticColor? GetTextColorAt(TextSelection sel)
     {
+        object fgVal = sel.GetPropertyValue(TextElement.ForegroundProperty);
+        if (fgVal is SolidColorBrush scb)
+            return FlowDocumentMapper.MatchTextBrushToSemanticColor(scb.Color);
+
         var cur = sel.Start.Parent;
         while (cur is not null && cur is not Block)
         {
@@ -721,9 +760,6 @@ public sealed class FormattingController
             cur = LogicalTreeHelper.GetParent(cur);
         }
 
-        if (sel.GetPropertyValue(TextElement.ForegroundProperty) is SolidColorBrush scb)
-            return FlowDocumentMapper.MatchTextBrushToSemanticColor(scb.Color);
-
         return null;
     }
 
@@ -731,17 +767,18 @@ public sealed class FormattingController
     {
         var runs = new List<Run>();
         if (sel.IsEmpty)
-        {
-            if (sel.Start.Parent is Run singleRun)
-                runs.Add(singleRun);
             return runs;
-        }
 
         TextPointer? pos = sel.Start;
         while (pos is not null && pos.CompareTo(sel.End) < 0)
         {
-            if (pos.Parent is Run run && !runs.Contains(run))
+            if (pos.Parent is Run run &&
+                !runs.Contains(run) &&
+                run.ContentStart.CompareTo(sel.Start) >= 0 &&
+                run.ContentEnd.CompareTo(sel.End) <= 0)
+            {
                 runs.Add(run);
+            }
             pos = pos.GetNextContextPosition(LogicalDirection.Forward);
         }
         return runs;

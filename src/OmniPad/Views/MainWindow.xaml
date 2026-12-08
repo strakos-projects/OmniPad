@@ -233,7 +233,7 @@
                     <ToggleButton x:Name="StrikeBtn" Style="{StaticResource ToolbarToggleButtonStyle}" ToolTip="Přeškrtnuté (Ctrl+Shift+X)" Click="OnStrikeClick" Margin="2,0,0,0">
                         <TextBlock Text="S" TextDecorations="Strikethrough" FontSize="13" />
                     </ToggleButton>
-                    <ToggleButton x:Name="InlineCodeBtn" Style="{StaticResource ToolbarToggleButtonStyle}" ToolTip="Inline kód / štítek (Ctrl+E)" Click="OnInlineCodeClick" Margin="2,0,0,0">
+                    <ToggleButton x:Name="InlineCodeBtn" Style="{StaticResource ToolbarToggleButtonStyle}" ToolTip="Štítek / inline kód – zvýrazní krátký údaj, zkratku nebo příkaz v textu (Ctrl+E)" Click="OnInlineCodeClick" Margin="2,0,0,0">
                         <TextBlock Text="&lt;/&gt;" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" />
                     </ToggleButton>
 
