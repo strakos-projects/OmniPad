@@ -4,6 +4,8 @@ Ultra-rychlý, lehký desktopový editor formátovaných poznámek a dokumentů 
 
 OmniPad řeší mezeru mezi pomalým kancelářským balíkem a nečitelným Poznámkovým blokem: spouští se za zlomek sekundy, neruší vyskakovacími aktualizacemi, nabízí intuitivní vizuální formátování a ukládá data v plně přenositelném textovém formátu `.opad`, který bezchybně ovládá i každá AI.
 
+![Ukázka editoru OmniPad](docs/omnipad-preview.png)
+
 ---
 
 ## Hlavní vlastnosti
@@ -40,7 +42,9 @@ Díky tomu jsou soubory `.opad`:
 2. **Bezpečně oddělené vlastní příponou** – ve Windows je lze asociovat přímo s OmniPadem, aniž by se přepsalo nastavení `.md` pro vývojářské editory.
 3. **Přirozené pro AI** – jakýkoliv jazykový model dokáže bezchybně vytvořit formátovaný `.opad` dokument.
 
-Ukázkový dokument najdeš v [`examples/hr-screening-tahak.opad`](examples/hr-screening-tahak.opad).
+Ukázkové dokumenty najdeš ve složce `examples/`:
+- [`examples/ukazkovy-dokument.opad`](examples/ukazkovy-dokument.opad) – ukázkový textový dokument se všemi formátovacími prvky (zobrazený na náhledu výše)
+- [`examples/hr-screening-tahak.opad`](examples/hr-screening-tahak.opad) – ukázka rychlého taháku pro telefonát
 
 ---
 
